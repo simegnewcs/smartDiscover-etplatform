@@ -1,5 +1,38 @@
 [
   {
+    "id": "camp_1795681515123",
+    "subject": "Invitation to List Your Business on HelloET | Discover More Customers",
+    "headline": "Connect with Customers Across Ethiopia",
+    "templateId": "invite_to_list",
+    "templateName": "Official Invitation to List",
+    "totalRecipients": 2,
+    "sentCount": 2,
+    "failedCount": 0,
+    "sentBy": "Feriha",
+    "createdAt": "2026-11-26T08:25:15.123Z",
+    "isTest": false,
+    "recipients": [
+      {
+        "id": "rec_1795681515123_0",
+        "email": "smegndestew2@gmail.com",
+        "businessName": "smegndestew2",
+        "ownerName": "Business Owner",
+        "city": "Addis Ababa",
+        "status": "SENT",
+        "sentAt": "2026-11-26T08:25:15.123Z"
+      },
+      {
+        "id": "rec_1795681515123_1",
+        "email": "smegndestew53@gmail.com",
+        "businessName": "smegndestew53",
+        "ownerName": "Business Owner",
+        "city": "Addis Ababa",
+        "status": "SENT",
+        "sentAt": "2026-11-26T08:25:15.123Z"
+      }
+    ]
+  },
+  {
     "id": "camp_init_001",
     "subject": "Special Invitation: Feature Kaldi's Coffee on HelloET Ethiopia",
     "headline": "Welcome Kaldi's Coffee to HelloET Smart Discovery",

@@ -94,6 +94,76 @@ interface AnalyticsData {
   allSentEmails: SentEmailRecord[]
 }
 
+const COMMON_MASSIVE_PRESETS = [
+  {
+    id: 'common_massive_invite',
+    name: 'Universal Invitation (For Any Business)',
+    description: 'Universal broadcast invitation suitable for any business without personalized tokens.',
+    badge: 'Massive Send',
+    badgeColor: 'bg-[#DCFCE7] text-[#16A34A]',
+    subject: 'Special Invitation: Feature Your Business on HelloET Ethiopia (100% Free)',
+    headline: 'Grow Your Business Across Ethiopia with HelloET',
+    ctaText: 'Add Your Business Free',
+    ctaUrl: '/auth/register?ref=campaign',
+    body: `Hello Business Owner / Manager,
+
+Every day, thousands of consumers, locals, and travelers across Ethiopia use HelloET to discover top-rated cafes, hotels, clinics, stores, and professional services.
+
+We warmly invite you to feature your business on our platform today.
+
+When you list on HelloET, your business gets:
+• 100% Free Listing — Zero commission or hidden fees on your customer inquiries.
+• Direct Customer Calls — Customers call your phone or message via Telegram directly.
+• Interactive Map Pin & Hours — Pin your exact location and verified operating hours.
+• HelloET AI Assistant — Recommended automatically when users search for services like yours.
+
+Listing takes less than 2 minutes with no credit card or paperwork required. Click below to add your business now:`,
+  },
+  {
+    id: 'common_massive_promo',
+    name: '0% Commission Launch Offer',
+    description: 'Special 0% commission launch promotion message to drive quick merchant signups.',
+    badge: 'High Response',
+    badgeColor: 'bg-[#FEF3C7] text-[#D97706]',
+    subject: 'Exclusive: 0% Commission & Free Featured Discovery on HelloET Ethiopia',
+    headline: 'Reach More Customers Across Ethiopia at Zero Cost',
+    ctaText: 'Activate Free Placement',
+    ctaUrl: '/auth/register?ref=promo_campaign',
+    body: `Dear Merchant / Service Provider,
+
+Are you looking to attract more customers across Addis Ababa and Ethiopia without paying hefty agency fees or advertising costs?
+
+HelloET is offering complimentary priority discovery for top-tier local businesses and service providers.
+
+With your free profile:
+• Customers find your services, location, and photos effortlessly.
+• Zero middlemen: customers connect directly via phone or Telegram.
+• Join hundreds of verified businesses already thriving on HelloET.
+
+Take advantage of this limited launch placement:`,
+  },
+  {
+    id: 'common_massive_blank',
+    name: 'Quick Copy & Paste (Custom Text)',
+    description: 'Clean concise template designed for pasting your own custom broadcast message.',
+    badge: 'Direct Paste',
+    badgeColor: 'bg-[#F1F5F9] text-[#475569]',
+    subject: 'Opportunity to Expand Your Business with HelloET Ethiopia',
+    headline: 'Connect with Customers Across Ethiopia',
+    ctaText: 'Add Your Business Now',
+    ctaUrl: '/auth/register?ref=campaign',
+    body: `Hello,
+
+We are reaching out to invite your business to join HelloET — Ethiopia's premier smart local discovery platform.
+
+Every month, thousands of users search HelloET to find verified local businesses, restaurants, hotels, healthcare facilities, and specialized services.
+
+Add your profile today to get discovered with zero commission and receive direct customer calls.
+
+Click below to get started:`,
+  },
+]
+
 const TEMPLATE_PRESETS = [
   {
     id: 'invite_to_list',
@@ -181,12 +251,14 @@ export default function AdminCampaignsPage() {
   const [selectedDbIds, setSelectedDbIds] = useState<Set<string>>(new Set())
 
   // Template & Composer State
+  const [contentMode, setContentMode] = useState<'common' | 'personalized'>('common')
+  const [selectedCommonPresetId, setSelectedCommonPresetId] = useState<string>('common_massive_invite')
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('invite_to_list')
-  const [subject, setSubject] = useState(TEMPLATE_PRESETS[0].subject)
-  const [headline, setHeadline] = useState(TEMPLATE_PRESETS[0].headline)
-  const [bodyText, setBodyText] = useState(TEMPLATE_PRESETS[0].body)
-  const [ctaText, setCtaText] = useState(TEMPLATE_PRESETS[0].ctaText)
-  const [ctaUrl, setCtaUrl] = useState(TEMPLATE_PRESETS[0].ctaUrl)
+  const [subject, setSubject] = useState(COMMON_MASSIVE_PRESETS[0].subject)
+  const [headline, setHeadline] = useState(COMMON_MASSIVE_PRESETS[0].headline)
+  const [bodyText, setBodyText] = useState(COMMON_MASSIVE_PRESETS[0].body)
+  const [ctaText, setCtaText] = useState(COMMON_MASSIVE_PRESETS[0].ctaText)
+  const [ctaUrl, setCtaUrl] = useState(COMMON_MASSIVE_PRESETS[0].ctaUrl)
 
   // Preview Simulator Mode
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop')
@@ -227,6 +299,34 @@ export default function AdminCampaignsPage() {
       setTestEmail(session.user.email)
     }
   }, [session, testEmail])
+
+  // Common Massive Preset Selection Handler
+  const handleSelectCommonPreset = (presetId: string) => {
+    setSelectedCommonPresetId(presetId)
+    const preset = COMMON_MASSIVE_PRESETS.find((p) => p.id === presetId)
+    if (preset) {
+      setSubject(preset.subject)
+      setHeadline(preset.headline)
+      setBodyText(preset.body)
+      setCtaText(preset.ctaText)
+      setCtaUrl(preset.ctaUrl)
+    }
+  }
+
+  // Paste from Clipboard Helper
+  const handlePasteClipboard = async (target: 'subject' | 'headline' | 'body') => {
+    try {
+      const text = await navigator.clipboard.readText()
+      if (text) {
+        if (target === 'subject') setSubject(text)
+        else if (target === 'headline') setHeadline(text)
+        else if (target === 'body') setBodyText(text)
+        setTestSuccessMessage(`Pasted text from clipboard into ${target}!`)
+      }
+    } catch (err) {
+      setTestErrorMessage('Please use Ctrl+V / Cmd+V to paste.')
+    }
+  }
 
   // Template selection handler
   const handleSelectTemplate = (tmplId: string) => {
@@ -975,79 +1075,209 @@ export default function AdminCampaignsPage() {
         {/* Center Column: Template & Message Composer (lg:col-span-4) */}
         <div className="lg:col-span-4 space-y-6">
           <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-sm space-y-4">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#16A34A]" />
-              <h2 className="text-base font-bold text-[#0F172A]">Email Content & Preset</h2>
-            </div>
-
-            {/* Template Presets */}
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-[#334155] block">Choose High-Converting Template:</label>
-              <div className="space-y-1.5">
-                {TEMPLATE_PRESETS.map((tmpl) => (
-                  <button
-                    key={tmpl.id}
-                    onClick={() => handleSelectTemplate(tmpl.id)}
-                    className={`w-full p-2.5 rounded-xl border text-left text-xs transition-all flex items-center justify-between ${
-                      selectedTemplateId === tmpl.id
-                        ? 'border-[#16A34A] bg-[#F0FDF4] text-[#166534] shadow-xs'
-                        : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#334155]'
-                    }`}
-                  >
-                    <span className="font-semibold">{tmpl.name}</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${tmpl.badgeColor}`}>
-                      {tmpl.badge}
-                    </span>
-                  </button>
-                ))}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#16A34A]" />
+                <h2 className="text-base font-bold text-[#0F172A]">Email Content & Preset</h2>
               </div>
             </div>
 
-            {/* Token Tags Bar */}
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-[#64748B] block">Personalization Tokens:</label>
-              <div className="flex flex-wrap gap-1.5">
-                {['business_name', 'owner_name', 'city', 'category', 'action_url'].map((tok) => (
-                  <button
-                    key={tok}
-                    onClick={() => handleInsertToken(tok, 'body')}
-                    className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] transition-colors"
-                  >
-                    + &#123;&#123;{tok}&#125;&#125;
-                  </button>
-                ))}
-              </div>
+            {/* Mode Switcher: Common Massive Email vs Personalized Tokens */}
+            <div className="grid grid-cols-2 gap-1 bg-[#F1F5F9] p-1 rounded-xl text-xs font-semibold text-[#64748B]">
+              <button
+                type="button"
+                onClick={() => {
+                  setContentMode('common')
+                  handleSelectCommonPreset('common_massive_invite')
+                }}
+                className={`py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                  contentMode === 'common'
+                    ? 'bg-white text-[#0F172A] shadow-xs font-bold'
+                    : 'hover:text-[#0F172A]'
+                }`}
+              >
+                <Copy className="w-3.5 h-3.5 text-[#16A34A]" />
+                <span>Common (Massive)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setContentMode('personalized')
+                  handleSelectTemplate(TEMPLATE_PRESETS[0].id)
+                }}
+                className={`py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                  contentMode === 'personalized'
+                    ? 'bg-white text-[#0F172A] shadow-xs font-bold'
+                    : 'hover:text-[#0F172A]'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#0284C7]" />
+                <span>Personalized</span>
+              </button>
             </div>
+
+            {/* Mode-Specific Presets & Helpers */}
+            {contentMode === 'common' ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-[#334155] block">Choose Massive Broadcast Preset:</label>
+                  <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">
+                    Universal / Copy-Paste
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  {COMMON_MASSIVE_PRESETS.map((tmpl) => (
+                    <button
+                      key={tmpl.id}
+                      type="button"
+                      onClick={() => handleSelectCommonPreset(tmpl.id)}
+                      className={`w-full p-2.5 rounded-xl border text-left text-xs transition-all flex items-center justify-between ${
+                        selectedCommonPresetId === tmpl.id
+                          ? 'border-[#16A34A] bg-[#F0FDF4] text-[#166534] shadow-xs'
+                          : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#334155]'
+                      }`}
+                    >
+                      <div className="pr-2">
+                        <div className="font-semibold text-[#0F172A]">{tmpl.name}</div>
+                        <div className="text-[10px] text-gray-500 font-normal line-clamp-1">{tmpl.description}</div>
+                      </div>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${tmpl.badgeColor}`}>
+                        {tmpl.badge}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <div className="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-emerald-800 text-[11px] flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>
+                    <strong>Common / Massive Mode:</strong> Standardized copy ready to send to hundreds of emails at once without requiring recipient names or city variables. Select a preset above or paste your custom copy below!
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <>
+                {/* Template Presets */}
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold text-[#334155] block">Choose High-Converting Template:</label>
+                  <div className="space-y-1.5">
+                    {TEMPLATE_PRESETS.map((tmpl) => (
+                      <button
+                        key={tmpl.id}
+                        type="button"
+                        onClick={() => handleSelectTemplate(tmpl.id)}
+                        className={`w-full p-2.5 rounded-xl border text-left text-xs transition-all flex items-center justify-between ${
+                          selectedTemplateId === tmpl.id
+                            ? 'border-[#16A34A] bg-[#F0FDF4] text-[#166534] shadow-xs'
+                            : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#334155]'
+                        }`}
+                      >
+                        <span className="font-semibold text-[#0F172A]">{tmpl.name}</span>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${tmpl.badgeColor}`}>
+                          {tmpl.badge}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Token Tags Bar */}
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-semibold text-[#64748B] block">Personalization Tokens:</label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {['business_name', 'owner_name', 'city', 'category', 'action_url'].map((tok) => (
+                      <button
+                        key={tok}
+                        type="button"
+                        onClick={() => handleInsertToken(tok, 'body')}
+                        className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#334155] transition-colors"
+                      >
+                        + &#123;&#123;{tok}&#125;&#125;
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
 
             {/* Subject Line */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#334155] block">Email Subject:</label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-[#334155] block">Email Subject:</label>
+                <button
+                  type="button"
+                  onClick={() => handlePasteClipboard('subject')}
+                  className="text-[10px] font-medium text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded-md flex items-center gap-1 transition-colors"
+                  title="Paste from clipboard"
+                >
+                  <Copy className="w-3 h-3" />
+                  <span>Paste</span>
+                </button>
+              </div>
               <input
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
+                placeholder="Enter email subject line..."
                 className="w-full text-xs font-medium p-2.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
               />
             </div>
 
             {/* Headline */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#334155] block">Email Headline:</label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-[#334155] block">Email Headline:</label>
+                <button
+                  type="button"
+                  onClick={() => handlePasteClipboard('headline')}
+                  className="text-[10px] font-medium text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded-md flex items-center gap-1 transition-colors"
+                  title="Paste from clipboard"
+                >
+                  <Copy className="w-3 h-3" />
+                  <span>Paste</span>
+                </button>
+              </div>
               <input
                 type="text"
                 value={headline}
                 onChange={(e) => setHeadline(e.target.value)}
+                placeholder="Enter email banner headline..."
                 className="w-full text-xs font-medium p-2.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
               />
             </div>
 
             {/* Body Text */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#334155] block">Message Body:</label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-[#334155] block">Message Body:</label>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handlePasteClipboard('body')}
+                    className="text-[10px] font-medium text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded-md flex items-center gap-1 transition-colors"
+                    title="Paste from clipboard"
+                  >
+                    <Copy className="w-3 h-3" />
+                    <span>Paste</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(bodyText)
+                      setTestSuccessMessage('Copied body text to clipboard!')
+                    }}
+                    className="text-[10px] font-medium text-gray-600 hover:text-gray-800 bg-gray-100 hover:bg-gray-200 px-2 py-0.5 rounded-md flex items-center gap-1 transition-colors"
+                    title="Copy current body to clipboard"
+                  >
+                    <Copy className="w-3 h-3" />
+                    <span>Copy</span>
+                  </button>
+                </div>
+              </div>
               <textarea
                 value={bodyText}
                 onChange={(e) => setBodyText(e.target.value)}
                 rows={9}
+                placeholder="Enter or paste full email message body..."
                 className="w-full text-xs font-normal p-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] resize-none leading-relaxed"
               />
             </div>
@@ -1114,9 +1344,16 @@ export default function AdminCampaignsPage() {
                 <span className="text-[#64748B] font-semibold w-12">From:</span>
                 <span className="text-[#0F172A]">HelloET Platform &lt;devvoltzcompany@gmail.com&gt;</span>
               </div>
-              <div className="flex gap-2">
-                <span className="text-[#64748B] font-semibold w-12">To:</span>
-                <span className="text-[#0F172A] font-medium">{activePreviewRecipient.email}</span>
+              <div className="flex items-center justify-between">
+                <div className="flex gap-2">
+                  <span className="text-[#64748B] font-semibold w-12">To:</span>
+                  <span className="text-[#0F172A] font-medium">{activePreviewRecipient.email}</span>
+                </div>
+                {contentMode === 'common' && (
+                  <span className="text-[9px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200 shrink-0">
+                    Common Mode
+                  </span>
+                )}
               </div>
               <div className="flex gap-2">
                 <span className="text-[#64748B] font-semibold w-12">Subject:</span>
