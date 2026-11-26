@@ -1,0 +1,57 @@
+[
+  {
+    "id": "camp_init_001",
+    "subject": "Special Invitation: Feature Kaldi's Coffee on HelloET Ethiopia",
+    "headline": "Welcome Kaldi's Coffee to HelloET Smart Discovery",
+    "templateId": "invite_to_list",
+    "templateName": "Official Invitation to List",
+    "totalRecipients": 4,
+    "sentCount": 4,
+    "failedCount": 0,
+    "sentBy": "Admin (DevVoltz)",
+    "createdAt": "2026-11-25T07:26:41.004Z",
+    "isTest": false,
+    "recipients": [
+      {
+        "id": "rec_01",
+        "email": "kaldis.bole@gmail.com",
+        "businessName": "Kaldi's Coffee Bole",
+        "ownerName": "Ato Tadesse",
+        "city": "Addis Ababa",
+        "category": "Cafe & Restaurant",
+        "status": "SENT",
+        "sentAt": "2026-11-25T07:26:41.004Z"
+      },
+      {
+        "id": "rec_02",
+        "email": "kuriftu.resorts@gmail.com",
+        "businessName": "Kuriftu Resort & Spa Bishoftu",
+        "ownerName": "W/ro Selam",
+        "city": "Bishoftu",
+        "category": "Hotel & Resort",
+        "status": "SENT",
+        "sentAt": "2026-11-25T07:26:41.004Z"
+      },
+      {
+        "id": "rec_03",
+        "email": "careplus.clinic@gmail.com",
+        "businessName": "CarePlus Specialty Clinic",
+        "ownerName": "Dr. Henok",
+        "city": "Addis Ababa",
+        "category": "Health & Medical",
+        "status": "SENT",
+        "sentAt": "2026-11-25T07:26:41.004Z"
+      },
+      {
+        "id": "rec_04",
+        "email": "ethio.safaris@gmail.com",
+        "businessName": "Simien Highland Expeditions",
+        "ownerName": "Ato Dawit",
+        "city": "Gondar",
+        "category": "Tours & Travel",
+        "status": "SENT",
+        "sentAt": "2026-11-25T07:26:41.004Z"
+      }
+    ]
+  }
+]

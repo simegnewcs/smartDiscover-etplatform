@@ -23,13 +23,15 @@ import {
   ShieldCheck,
   CheckCircle2,
   MapPin,
-  Activity
+  Activity,
+  Send
 } from 'lucide-react'
 import TrafficAnalysisModal from '@/components/dashboard/TrafficAnalysisModal'
 
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
   { href: '/admin/businesses', label: 'Businesses', icon: Building2 },
+  { href: '/admin/campaigns', label: 'Campaigns', icon: Send },
   { href: '/admin/users', label: 'Users', icon: Users },
   { href: '/admin/reviews', label: 'Reviews', icon: Star },
   { href: '/admin/categories', label: 'Categories', icon: Tags },

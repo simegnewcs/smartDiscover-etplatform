@@ -1,4 +1,6 @@
 import nodemailer from 'nodemailer'
+import path from 'path'
+import fs from 'fs'
 
 interface VerificationEmailParams {
   toEmail: string
@@ -35,7 +37,7 @@ function getBaseUrl(appUrl?: string): string {
 function createTransporter() {
   const host = process.env.SMTP_HOST || 'smtp.gmail.com'
   const port = parseInt(process.env.SMTP_PORT || '465', 10)
-  const user = process.env.SMTP_USER || 'devvoltztech@gmail.com'
+  const user = process.env.SMTP_USER || 'devvoltzcompany@gmail.com'
   const pass = process.env.SMTP_PASS
 
   if (!pass) {
@@ -53,6 +55,32 @@ function createTransporter() {
   })
 }
 
+function getEmailAttachments() {
+  const attachments: Array<{ filename: string; path: string; cid: string; contentDisposition: 'inline' }> = []
+  const helloetLogoPath = path.join(process.cwd(), 'public', 'HELLOTLOGO.png')
+  const devvoltzLogoPath = path.join(process.cwd(), 'public', 'devvoltz-logo.jpg')
+
+  if (fs.existsSync(helloetLogoPath)) {
+    attachments.push({
+      filename: 'helloet-logo.png',
+      path: helloetLogoPath,
+      cid: 'helloet-logo@helloet.devvoltz.com',
+      contentDisposition: 'inline',
+    })
+  }
+
+  if (fs.existsSync(devvoltzLogoPath)) {
+    attachments.push({
+      filename: 'devvoltz-logo.jpg',
+      path: devvoltzLogoPath,
+      cid: 'devvoltz-logo@helloet.devvoltz.com',
+      contentDisposition: 'inline',
+    })
+  }
+
+  return attachments
+}
+
 export async function sendVerificationEmail({
   toEmail,
   recipientName,
@@ -62,7 +90,7 @@ export async function sendVerificationEmail({
 }: VerificationEmailParams): Promise<{ success: boolean; simulated?: boolean; message?: string }> {
   const baseUrl = getBaseUrl(appUrl)
   const verificationUrl = `${baseUrl}/auth/verify-email?token=${verificationToken}&email=${encodeURIComponent(toEmail)}`
-  const senderEmail = process.env.SMTP_USER || 'devvoltztech@gmail.com'
+  const senderEmail = process.env.SMTP_USER || 'devvoltzcompany@gmail.com'
   const senderName = process.env.SMTP_FROM || `DevVoltz Technology <${senderEmail}>`
 
   console.log('------------------------------------------------------------')
@@ -73,6 +101,7 @@ export async function sendVerificationEmail({
   console.log('------------------------------------------------------------')
 
   const transporter = createTransporter()
+  const attachments = getEmailAttachments()
 
   const htmlContent = `
 <!DOCTYPE html>
@@ -88,18 +117,22 @@ export async function sendVerificationEmail({
       <td align="center">
         <table width="100%" max-width="580" cellpadding="0" cellspacing="0" border="0" style="max-width: 580px; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.06); border: 1px solid #e5e7eb;">
           
-          <!-- Header Banner -->
+          <!-- Header Banner with Real HelloET Logo -->
           <tr>
             <td style="background: linear-gradient(135deg, #16A34A 0%, #15803D 100%); padding: 32px 30px; text-align: center;">
-              <div style="display: inline-block; width: 44px; height: 44px; background: rgba(255,255,255,0.2); border-radius: 10px; line-height: 44px; font-weight: bold; font-size: 24px; color: #ffffff; margin-bottom: 10px;">
-                H
-              </div>
-              <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: #ffffff; letter-spacing: -0.5px;">
-                HelloET Platform
-              </h1>
-              <p style="margin: 6px 0 0; font-size: 13px; color: #DCFCE7; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase;">
-                Powered by DevVoltz Technology
-              </p>
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center">
+                    <img src="cid:helloet-logo@helloet.devvoltz.com" alt="HelloET Platform Logo" width="70" style="display: block; width: 70px; max-width: 70px; height: auto; margin: 0 auto 12px; border: 0; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.18));" />
+                    <h1 style="margin: 0; font-size: 24px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px;">
+                      HelloET Platform
+                    </h1>
+                    <p style="margin: 6px 0 0; font-size: 13px; color: #DCFCE7; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;">
+                      Ethiopia's Smart Local Discovery & Directory
+                    </p>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
 
@@ -150,15 +183,25 @@ export async function sendVerificationEmail({
             </td>
           </tr>
 
-          <!-- Footer -->
+          <!-- Footer with Real DevVoltz Logo -->
           <tr>
-            <td style="background-color: #f9fafb; padding: 22px 30px; text-align: center; border-top: 1px solid #e5e7eb;">
-              <p style="margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #374151;">
-                DevVoltz Technology
-              </p>
-              <p style="margin: 0; font-size: 12px; color: #9ca3af;">
-                Addis Ababa, Ethiopia • Support: <a href="mailto:devvoltztech@gmail.com" style="color: #16A34A; text-decoration: none;">devvoltztech@gmail.com</a>
-              </p>
+            <td style="background-color: #f9fafb; padding: 26px 30px; text-align: center; border-top: 1px solid #e5e7eb;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center">
+                    <img src="cid:devvoltz-logo@helloet.devvoltz.com" alt="DevVoltz Technology Logo" width="55" height="55" style="display: block; width: 55px; height: 55px; margin: 0 auto 10px; border-radius: 10px; border: 1px solid #e5e7eb; box-shadow: 0 2px 6px rgba(0,0,0,0.05);" />
+                    <p style="margin: 0 0 3px; font-size: 14px; font-weight: 700; color: #1E293B;">
+                      DevVoltz Technology
+                    </p>
+                    <p style="margin: 0 0 10px; font-size: 11px; font-weight: 600; color: #2563EB; letter-spacing: 0.5px; text-transform: uppercase;">
+                      Where Ideas Become Digital Reality
+                    </p>
+                    <p style="margin: 0; font-size: 12px; color: #9ca3af;">
+                      Addis Ababa, Ethiopia • Support: <a href="mailto:devvoltzcompany@gmail.com" style="color: #16A34A; text-decoration: none; font-weight: 600;">devvoltzcompany@gmail.com</a>
+                    </p>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
 
@@ -188,6 +231,7 @@ export async function sendVerificationEmail({
       subject: 'Verify your HelloET account - DevVoltz Technology',
       html: htmlContent,
       text: `Hello ${recipientName},\n\nPlease verify your HelloET account by visiting:\n${verificationUrl}\n\nOr use verification code: ${verificationCode}\n\n- DevVoltz Technology`,
+      attachments,
     })
 
     console.log(`✅ [DevVoltz Technology] Verification email sent successfully to ${toEmail}`)
