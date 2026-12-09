@@ -11,8 +11,10 @@ export async function GET(request: NextRequest) {
     const category = searchParams.get('category')
     const city = searchParams.get('city')
     const page = parseInt(searchParams.get('page') || '1')
-    const limit = parseInt(searchParams.get('limit') || '20')
-    const offset = (page - 1) * limit
+    const limitParam = searchParams.get('limit')
+    const isUnlimited = limitParam === 'all' || limitParam === 'unlimited' || limitParam === '0'
+    const limit = isUnlimited ? 0 : Math.max(1, parseInt(limitParam || '20') || 20)
+    const offset = isUnlimited ? 0 : (page - 1) * limit
 
     // Build where clause — only show verified businesses publicly
     const where: any = { verified: true }
@@ -58,8 +60,7 @@ export async function GET(request: NextRequest) {
           { verified: 'desc' },
           { name: 'asc' }
         ],
-        skip: offset,
-        take: limit
+        ...(isUnlimited ? {} : { skip: offset, take: limit })
       }),
       prisma.business.count({ where })
     ])
@@ -105,10 +106,10 @@ export async function GET(request: NextRequest) {
       data: {
         businesses: formattedBusinesses,
         pagination: {
-          page,
-          limit,
+          page: isUnlimited ? 1 : page,
+          limit: isUnlimited ? total : limit,
           total,
-          totalPages: Math.ceil(total / limit)
+          totalPages: isUnlimited ? 1 : Math.ceil(total / limit)
         }
       }
     })

@@ -191,7 +191,7 @@ function AllBusinessesContent() {
     setLoading(true)
     try {
       const categoryParam = categoryFromUrl !== 'all' ? `&category=${categoryFromUrl}` : ''
-      const businessesResponse = await fetch(`/api/search?q=&limit=100${categoryParam}`)
+      const businessesResponse = await fetch(`/api/search?q=&limit=all${categoryParam}`)
       const businessesData = await businessesResponse.json()
       if (businessesData.success) {
         setBusinesses(businessesData.data.businesses)
